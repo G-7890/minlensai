@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MindLens AI - Dashboard</title>
+  <link rel="icon" href="{{ url_for('static', path='favicon.ico') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', path='js/dashboard.js') }}"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #4361ee;
+      --secondary: #3a0ca3;
+      --success: #4cc9f0;
+      --info: #4895ef;
+      --warning: #f72585;
+      --danger: #7209b7;
+      --light: #f8f9fa;
+      --dark: #212529;
+      --mint: #4cc9f0;
+      --border: 0 0% 89%;
+      --card: 0 0% 100%;
+    }
+
+    body {
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      min-height: 100vh;
+    }
+
+    .wellness-card {
+      border: none;
+      border-radius: 12px;
+      box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.05);
+      transition: transform 0.2s;
+      background-color: white;
+    }
+
+    .wellness-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .progress {
+      border-radius: 10px;
+      height: 6px;
+    }
+
+    .badge {
+      font-weight: 500;
+      padding: 0.35em 0.65em;
+    }
+
+    .text-mint {
+      color: var(--mint) !important;
+    }
+
+    .bg-mint {
+      background-color: var(--mint) !important;
+    }
+  </style>
+</head>
+
+<body class="bg-gradient">
+  <header class="border-bottom"
+    style="border-color:hsl(var(--border));background-color:hsl(var(--card) / 0.8);backdrop-filter:blur(6px)">
+    <div class="container py-3 d-flex align-items-center justify-content-between">
+      <div class="d-flex align-items-center gap-2">
+        <div class="brand-badge"></div>
+        <div>
+          <div class="fw-bold text-primary">MindLens</div>
+          <div class="small text-muted">AI Wellness</div>
+        </div>
+      </div>
+      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('homepage') }}">Home</a>
+    </div>
+  </header>
+
+  <main class="container py-5">
+    <div class="text-center mb-4">
+      <h1 class="h3 fw-bold"
+        style="background:linear-gradient(90deg,hsl(var(--primary)), hsl(var(--primary) / 0.7));-webkit-background-clip:text;background-clip:text;color:transparent">
+        Wellness Dashboard</h1>
+      <p class="text-muted">Real-time insights into your mental health and stress levels</p>
+      <button id="refresh-btn" class="btn btn-sm btn-outline-primary">🔄 Refresh Data</button>
+    </div>
+
+    <div class="row g-4 mb-4">
+      <div class="col-12 col-lg-6">
+        <div class="card wellness-card h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h2 class="h6 d-flex align-items-center gap-2 mb-0"><span>😊</span> Stress Scan Insights</h2>
+              <span class="badge bg-primary" id="stress-status-badge">Updated</span>
+            </div>
+
+            <div id="scan-image-container" class="text-center mb-3" style="display: none;"></div>
+
+            <div class="row g-3">
+              <div class="col-6">
+                <div class="p-3 border rounded text-center">
+                  <div class="h4 mb-1" id="emotion">--</div>
+                  <div class="small text-muted">Current Emotion</div>
+                  <div class="small text-success" id="emotion-confidence"></div>
+                </div>
+              </div>
+
+              <div class="col-6">
+                <div class="p-3 border rounded text-center">
+                  <div class="h4 mb-1" id="jaw-tension">--</div>
+                  <div class="small text-muted">Jaw Tension</div>
+                  <div class="progress mt-2" style="height: 4px;">
+                    <div id="jaw-tension-bar" class="progress-bar bg-warning" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-6">
+                <div class="p-3 border rounded text-center">
+                  <div class="h4 mb-1" id="posture-quality">--</div>
+                  <div class="small text-muted">Posture Quality</div>
+                  <div class="progress mt-2" style="height: 4px;">
+                    <div id="posture-bar" class="progress-bar" style="width: 0%; background-color: #4CAF50;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-6">
+                <div class="p-3 border rounded text-center">
+                  <div class="h4 mb-1" id="overall-stress">--</div>
+                  <div class="small text-muted">Overall Stress</div>
+                  <div class="progress mt-2" style="height: 4px;">
+                    <div id="stress-bar" class="progress-bar bg-danger" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-3 small text-muted">
+              Last updated: <span id="stress-scan-time">Just now</span>
+            </div>
+
+            <div class="mt-3">
+              <h6 class="fw-bold mb-2">Recommendations</h6>
+              <div id="recommendations" class="small">
+                <div class="d-flex align-items-start mb-2">
+                  <div class="me-2 text-success">✓</div>
+                  <div>Take deep breaths to reduce stress</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-6">
+        <div class="card wellness-card h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h2 class="h6 d-flex align-items-center gap-2 mb-0"><span>❤️</span> Health Indicators</h2>
+              <span class="badge bg-success" id="health-status-badge">Stable</span>
+            </div>
+
+            <div class="row g-2">
+              <div class="col-6 mb-3">
+                <div class="p-2 border rounded">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <span class="small text-muted">Blood Pressure</span>
+                    <span class="badge bg-success" id="bp-badge">Normal</span>
+                  </div>
+                  <div class="fw-bold" id="blood-pressure">120/80</div>
+                  <div class="small text-muted" id="bp-category">Optimal</div>
+                </div>
+              </div>
+
+              <div class="col-6 mb-3">
+                <div class="p-2 border rounded">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <span class="small text-muted">Heart Rate</span>
+                    <span class="badge bg-success" id="hr-badge">Normal</span>
+                  </div>
+                  <div class="fw-bold" id="heart-rate">72 bpm</div>
+                  <div class="small text-muted" id="hr-category">Resting</div>
+                </div>
+              </div>
+
+              <div class="col-6 mb-3">
+                <div class="p-2 border rounded">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <span class="small text-muted">Cholesterol</span>
+                    <span class="badge bg-warning" id="chol-badge">Monitor</span>
+                  </div>
+                  <div class="fw-bold" id="cholesterol">190 mg/dL</div>
+                  <div class="small text-muted" id="chol-category">Borderline High</div>
+                </div>
+              </div>
+
+              <div class="col-6 mb-3">
+                <div class="p-2 border rounded">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <span class="small text-muted">Glucose</span>
+                    <span class="badge bg-success" id="glucose-badge">Normal</span>
+                  </div>
+                  <div class="fw-bold" id="glucose">95 mg/dL</div>
+                  <div class="small text-muted" id="glucose-category">Fasting</div>
+                </div>
+              </div>
+
+              <div class="col-6">
+                <div class="p-2 border rounded">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <span class="small text-muted">Insulin</span>
+                    <span class="badge bg-success" id="insulin-badge">Normal</span>
+                  </div>
+                  <div class="fw-bold" id="insulin">8.5 μIU/mL</div>
+                  <div class="small text-muted" id="insulin-category">Healthy</div>
+                </div>
+              </div>
+
+              <div class="col-6">
+                <div class="p-2 border rounded">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <span class="small text-muted">Mental Health</span>
+                    <span class="badge bg-success" id="mental-health-badge">Good</span>
+                  </div>
+                  <div class="fw-bold" id="mental-health">7.5/10</div>
+                  <div class="small text-muted" id="mental-health-category">Balanced</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-3 small text-muted">
+              Last updated: <span id="health-metrics-time">Just now</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+      <div class="col-12 col-md-6 col-lg-3">
+        <div class="card wellness-card text-center p-3">
+          <div class="h1 text-mint" id="habits-count-card">0</div>
+          <div class="small text-muted">Habit Entries</div>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 col-lg-3">
+        <div class="card wellness-card text-center p-3">
+          <div class="h1" id="latest-emotion">😐</div>
+          <div class="small text-muted">Latest Emotion</div>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 col-lg-3">
+        <div class="card wellness-card text-center p-3">
+          <div class="h1" id="posture-icon">✅</div>
+          <div class="small text-muted">Posture Quality</div>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 col-lg-3">
+        <div class="card wellness-card text-center p-3">
+          <div class="h1" id="avg-sleep">0.0</div>
+          <div class="small text-muted">Avg Sleep (hrs)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card wellness-card mb-4">
+      <div class="card-body">
+        <h2 class="h6 d-flex align-items-center gap-2 mb-3"><span class="text-primary">📊</span> Recent Stress Scans
+        </h2>
+        <div class="table-responsive">
+          <table class="table table-sm">
+            <thead>
+              <tr>
+                <th>Date & Time</th>
+                <th>Emotion</th>
+                <th>Confidence</th>
+                <th>Stress Level</th>
+                <th>Posture</th>
+              </tr>
+            </thead>
+            <tbody id="scans-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card wellness-card mb-4">
+      <div class="card-body">
+        <h2 class="h6 d-flex align-items-center gap-2 mb-3"><span class="text-mint">📝</span> Recent Habit Entries</h2>
+        <div class="table-responsive">
+          <table class="table table-sm">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Sleep (hrs)</th>
+                <th>Exercise</th>
+                <th>Water (L)</th>
+                <th>Social</th>
+                <th>Mood</th>
+              </tr>
+            </thead>
+            <tbody id="habits-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card wellness-card">
+      <div class="card-body">
+        <h2 class="h6 d-flex align-items-center gap-2 mb-3"><span class="text-mint">💬</span> Ask Wellness Assistant
+        </h2>
+        <div id="chat-messages" class="mb-3"
+          style="max-height: 200px; overflow-y: auto; background: hsl(var(--secondary) / 0.3); border-radius: 8px; padding: 12px;">
+          <div class="d-flex gap-2 mb-2">
+            <div class="rounded-circle d-flex align-items-center justify-content-center"
+              style="width:32px;height:32px;min-width:32px;background:hsl(var(--mint) / 0.1); color:hsl(var(--mint));">B
+            </div>
+            <div class="p-2 rounded-3" style="background:hsl(var(--secondary))">
+              <div class="small">Hello! I'm your wellness assistant. Ask me about stress management, sleep tips, or
+                mental health support.</div>
+            </div>
+          </div>
+        </div>
+        <div class="d-flex gap-2">
+          <input id="chat-input" class="form-control" placeholder="Ask about stress, sleep, wellness..." />
+          <button id="chat-send" class="btn btn-primary">Send</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let appState = {
+      scanHistory: [],
+      habitHistory: [],
+      lastScan: null,
+      lastHabit: null
+    };
+    function formatDate(dateString) {
+      if (!dateString) return 'Never';
+      const options = {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      };
+      return new Date(dateString).toLocaleDateString('en-US', options);
+    }
+    async function fetchDashboardData() {
+      try {
+        const token = localStorage.getItem('access_token');
+        if (!token) {
+          return;
+        }
+        const headers = {
+          'Authorization': `Bearer ${token}`
+        };
+        const userData = JSON.parse(localStorage.getItem('user_data') || '{}');
+        const email = userData.email;
+        if (!email) return;
+
+        const scanRes = await fetch(`/api/latest-scan?email=${email}`, { headers });
+        const scanData = await scanRes.json();
+        const historyRes = await fetch(`/api/scans?email=${email}&limit=5`, { headers });
+        const historyData = await historyRes.json();
+        const habitsRes = await fetch(`/api/habits?email=${email}&limit=5`, { headers });
+        const habitsData = await habitsRes.json();
+        if (scanData.success && scanData.data) {
+          appState.lastScan = scanData.data;
+          updateStressUI(appState.lastScan);
+        }
+        if (historyData.success && historyData.data) {
+          appState.scanHistory = historyData.data;
+          updateScansTable();
+        }
+        if (habitsData.success && habitsData.data) {
+          appState.habitHistory = habitsData.data;
+          if (appState.habitHistory.length > 0) {
+            appState.lastHabit = appState.habitHistory[0];
+            updateHabitUI(appState.lastHabit);
+          }
+          updateHabitsTable();
+        }
+      } catch (error) {
+      }
+    }
+    function updateStressUI(scan) {
+      if (!scan) return;
+      document.getElementById('emotion').textContent =
+        scan.emotion.charAt(0).toUpperCase() + scan.emotion.slice(1);
+      document.getElementById('emotion-confidence').textContent =
+        `${Math.round(scan.emotionConfidence * 100)}% confidence`;
+      const jawTension = Math.round(scan.jawTension);
+      document.getElementById('jaw-tension').textContent = `${jawTension}%`;
+      const jawBar = document.getElementById('jaw-tension-bar');
+      jawBar.style.width = `${jawTension}%`;
+      if (jawTension > 70) {
+        jawBar.className = 'progress-bar bg-danger';
+      } else if (jawTension > 30) {
+        jawBar.className = 'progress-bar bg-warning';
+      } else {
+        jawBar.className = 'progress-bar bg-success';
+      }
+      const postureQuality = Math.round(scan.postureQuality);
+      const postureEl = document.getElementById('posture-quality');
+      const postureBar = document.getElementById('posture-bar');
+      let postureText = 'Good';
+      if (postureQuality > 70) {
+        postureText = 'Good';
+        postureBar.style.backgroundColor = '#4CAF50';
+      } else if (postureQuality > 40) {
+        postureText = 'Fair';
+        postureBar.style.backgroundColor = '#FFC107';
+      } else {
+        postureText = 'Poor';
+        postureBar.style.backgroundColor = '#F44336';
+      }
+      postureEl.textContent = postureText;
+      postureBar.style.width = `${postureQuality}%`;
+      let overallStress = Math.round(scan.overallStress);
+      if (overallStress > 100) {
+        overallStress = 100;
+      }
+      document.getElementById('overall-stress').textContent = `${overallStress}%`;
+      const stressBar = document.getElementById('stress-bar');
+      stressBar.style.width = `${overallStress}%`;
+      const statusBadge = document.getElementById('stress-status-badge');
+      const prediction = scan.stressPrediction || 'low';
+      if (prediction === 'low') {
+        statusBadge.className = 'badge bg-success';
+        statusBadge.textContent = 'Low Stress';
+        stressBar.className = 'progress-bar bg-success';
+      } else if (prediction === 'medium') {
+        statusBadge.className = 'badge bg-warning';
+        statusBadge.textContent = 'Moderate Stress';
+        stressBar.className = 'progress-bar bg-warning';
+      } else {
+        statusBadge.className = 'badge bg-danger';
+        statusBadge.textContent = 'High Stress';
+        stressBar.className = 'progress-bar bg-danger';
+      }
+      document.getElementById('stress-scan-time').textContent = formatDate(scan.timestamp);
+      updateRecommendations(scan);
+      const emotionEmoji = {
+        happy: '😊',
+        neutral: '😐',
+        sad: '😔',
+        anxious: '😟',
+        angry: '😠',
+        tired: '😴'
+      };
+      document.getElementById('latest-emotion').textContent =
+        emotionEmoji[scan.emotion] || '😐';
+      document.getElementById('posture-icon').textContent =
+        postureQuality > 70 ? '✅' :
+          postureQuality > 40 ? '⚠️' : '❌';
+    }
+    function updateHabitUI(habit) {
+      if (!habit) return;
+      document.getElementById('habits-count-card').textContent = habit.totalHabits || 0;
+      document.getElementById('avg-sleep').textContent = (habit.avgSleep || 0).toFixed(1);
+      document.getElementById('health-metrics-time').textContent = formatDate(habit.timestamp);
+    }
+    function updateRecommendations(scan) {
+      const recommendations = [];
+      const prediction = scan.stressPrediction || 'low';
+      if (prediction === 'high') {
+        recommendations.push("High stress detected. Try deep breathing exercises for 5 minutes.");
+        recommendations.push("Consider taking a short break from work.");
+      } else if (prediction === 'medium') {
+        recommendations.push("Moderate stress detected. Try some light stretching.");
+      } else {
+        recommendations.push("Your stress levels are good. Keep up the healthy habits!");
+      }
+      if (scan.jawTension > 60) {
+        recommendations.push("High jaw tension detected. Try gentle jaw stretches or relaxation techniques.");
+      }
+      if (scan.postureQuality < 40) {
+        recommendations.push("Your posture needs attention. Try adjusting your sitting position.");
+      }
+      const hour = new Date(scan.timestamp).getHours();
+      if (hour < 5 || hour > 22) {
+        recommendations.push("It's late. Consider getting some rest soon.");
+      }
+      const recommendationsEl = document.getElementById('recommendations');
+      recommendationsEl.innerHTML = recommendations
+        .map((rec, index) => `
+            <div class="d-flex align-items-start mb-2">
+              <div class="me-2 ${index === 0 ? 'text-warning' : 'text-success'}">${index === 0 ? '⚠️' : '✓'}</div>
+              <div>${rec}</div>
+            </div>
+          `)
+        .join('');
+    }
+    function updateScansTable() {
+      const tbody = document.getElementById('scans-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = appState.scanHistory
+        .map(scan => `
+            <tr>
+              <td>${formatDate(scan.timestamp)}</td>
+              <td>${scan.emotion.charAt(0).toUpperCase() + scan.emotion.slice(1)}</td>
+              <td>${Math.round(scan.emotionConfidence * 100)}%</td>
+              <td>
+                <span class="badge ${scan.stressPrediction === 'low' ? 'bg-success' :
+            scan.stressPrediction === 'medium' ? 'bg-warning' : 'bg-danger'
+          }">
+                  ${scan.stressPrediction ? scan.stressPrediction.charAt(0).toUpperCase() + scan.stressPrediction.slice(1) : 'Unknown'}
+                </span>
+              </td>
+              <td>
+                <span class="badge ${scan.postureQuality > 70 ? 'bg-success' :
+            scan.postureQuality > 40 ? 'bg-warning' : 'bg-danger'
+          }">
+                  ${scan.postureQuality > 70 ? 'Good' :
+            scan.postureQuality > 40 ? 'Fair' : 'Poor'}
+                </span>
+              </td>
+            </tr>
+          `)
+        .join('');
+    }
+    function updateHabitsTable() {
+      const tbody = document.getElementById('habits-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = appState.habitHistory
+        .map(habit => `
+            <tr>
+              <td>${formatDate(habit.timestamp)}</td>
+              <td>${habit.sleepHours}</td>
+              <td>${habit.exerciseMinutes}</td>
+              <td>${habit.waterIntake}</td>
+              <td>${habit.socialInteraction}</td>
+              <td>-</td>
+            </tr>
+          `)
+        .join('');
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      const chatInput = document.getElementById('chat-input');
+      const chatSend = document.getElementById('chat-send');
+      const chatMessages = document.getElementById('chat-messages');
+      function addMessage(content, isUser = false) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `d-flex mb-2 ${isUser ? 'justify-content-end' : ''}`;
+        const contentDiv = document.createElement('div');
+        contentDiv.className = `p-2 rounded-3 ${isUser ? 'bg-primary text-white' : 'bg-light'}`;
+        contentDiv.textContent = content;
+        messageDiv.appendChild(contentDiv);
+        chatMessages.appendChild(messageDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+      if (chatSend && chatInput) {
+        chatSend.addEventListener('click', () => {
+          const message = chatInput.value.trim();
+          if (message) {
+            addMessage(message, true);
+            chatInput.value = '';
+            setTimeout(() => {
+              const responses = [
+                "I understand how you're feeling. Have you tried deep breathing exercises?",
+                "That's interesting. Can you tell me more?",
+                "I recommend taking a short break and stretching.",
+                "Your stress levels seem elevated. Would you like some relaxation techniques?",
+                "I'm here to help. What else is on your mind?"
+              ];
+              addMessage(responses[Math.floor(Math.random() * responses.length)]);
+            }, 1000);
+          }
+        });
+        chatInput.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') {
+            chatSend.click();
+          }
+        });
+      }
+    });
+    const refreshBtn = document.getElementById('refresh-btn');
+    if (refreshBtn) {
+      refreshBtn.addEventListener('click', fetchDashboardData);
+    }
+    window.addEventListener('load', fetchDashboardData);
+  </script>
+  <script src="{{ url_for('static', path='js/dashboard.js') }}"></script>
+  <script src="{{ url_for('static', path='js/script.js') }}"></script>
+</body>
+
+</html>

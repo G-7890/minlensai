@@ -1,0 +1,71 @@
+/* Static CSS variables and utilities extracted from Tailwind setup */
+:root {
+  --background: 251 71% 97%;
+  --foreground: 0 0% 0%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 0%;
+  --primary: 217 100% 62%;
+  --primary-foreground: 0 0% 100%;
+  --primary-hover: 217 100% 57%;
+  --secondary: 217 100% 87%;
+  --secondary-foreground: 0 0% 0%;
+  --mint: 251 91% 67%;
+  --mint-foreground: 0 0% 100%;
+  --mint-hover: 251 91% 62%;
+  --mint-light: 251 91% 90%;
+  --alert: 267 51% 35%;
+  --alert-foreground: 0 0% 100%;
+  --alert-light: 267 51% 90%;
+  --muted: 217 100% 87%;
+  --muted-foreground: 0 0% 0%;
+  --accent: 251 91% 67%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 267 51% 35%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 217 100% 87%;
+  --input: 251 71% 97%;
+  --ring: 217 100% 62%;
+  --shadow-soft: 0 2px 20px hsl(var(--primary) / 0.08);
+  --shadow-card: 0 4px 25px hsl(var(--primary) / 0.1);
+  --shadow-mint: 0 0 30px hsl(var(--mint) / 0.3);
+  --radius: 0.75rem;
+}
+
+body { 
+  background-color: hsl(var(--background)); 
+  color: hsl(var(--foreground));
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+}
+
+.bg-gradient {
+  background-image: linear-gradient(135deg, hsl(var(--background)), hsl(var(--mint-light) / 0.2));
+}
+
+.wellness-card {
+  border-radius: 12px;
+  background-color: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  box-shadow: var(--shadow-card);
+}
+
+.brand-badge {
+  padding: 12px;
+  border-radius: 12px;
+  background-image: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--mint)));
+  box-shadow: var(--shadow-card);
+}
+
+.btn-mint { background-color: hsl(var(--mint)); color: white; }
+.btn-mint:hover { background-color: hsl(var(--mint-hover)); }
+.link-mint { color: hsl(var(--mint)); }
+.link-mint:hover { color: hsl(var(--mint-hover)); }
+.mint-soft { border-color: hsl(var(--mint) / 0.2) !important; background-image: linear-gradient(90deg, hsl(var(--mint-light) / 0.2), hsl(var(--mint-light) / 0.1)); }
+
+/* Utility approximations */
+.text-primary { color: hsl(var(--primary)); }
+.text-mint { color: hsl(var(--mint)); }
+.text-alert { color: hsl(var(--alert)); }
+.bg-muted { background-color: hsl(var(--secondary)); }
+.rounded-xl { border-radius: 12px; }
+.shadow-mint { box-shadow: var(--shadow-mint); }
+
